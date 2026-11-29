@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; color: #1a1a1a; }
+.app header { display: flex; gap: 16px; align-items: center; background: #16233a; color: #fff; padding: 12px 20px; }
+.app header nav { display: flex; gap: 8px; }
+.app header nav button { background: transparent; color: #fff; border: 1px solid #445; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+.app header .muted { color: #b8c4d6; margin-left: auto; }
+main { max-width: 960px; margin: 0 auto; padding: 20px; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+.login-wrap { display: flex; justify-content: center; padding-top: 80px; }
+.login-card { width: 360px; }
+label { display: block; margin: 10px 0; font-size: 14px; }
+input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+button, .button { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+button:disabled { opacity: 0.5; cursor: default; }
+.kpis { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.kpi { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 14px 18px; min-width: 140px; }
+.kpi span { display: block; font-size: 28px; font-weight: 700; }
+.list { list-style: none; padding: 0; }
+.list li { background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 10px 12px; margin: 6px 0; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover { background: #eef4ff; }
+.toolbar { display: flex; gap: 8px; margin: 12px 0; }
+.toolbar input, .toolbar select { width: auto; flex: 1; }
+.row { display: flex; gap: 8px; margin: 12px 0; }
+.row input, .row select { flex: 1; }
+.error { color: #b91c1c; }
+.muted { color: #666; }
+.small { font-size: 12px; }
