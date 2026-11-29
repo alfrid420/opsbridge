@@ -182,15 +182,21 @@ opsbridge/
   .github/workflows/tests.yml
 ```
 
-## Deploy (later, after review)
+## Live demo
 
-- **Backend:** Render web service from `render.yaml` (Python env, free
-  tier). Set `OPSBRIDGE_SECRET_KEY` (auto-generated) and optionally a
-  Postgres `DATABASE_URL`.
-- **Frontend:** any static host (Vercel/Netlify/Render Static) — build
-  with `npm run build`, set `VITE_API_URL` to the deployed API URL.
-- **Dockerfile is NOT locally verified** (no Docker CLI in this
-  environment) — it is verified by CI/Render on first deploy.
+- **Website:** https://opsbridge-orpin.vercel.app — public landing page with a one-click **Launch live demo** button (logs in as Mohan Manager, Acme Corp).
+- **API:** https://opsbridge-api-ad4b.onrender.com — FastAPI, docs at `/docs`, health at `/health`.
+- **Repo:** https://github.com/alfrid420/opsbridge
+
+Demo logins (password for all: `demo1234`): manager@acme.demo, admin@acme.demo, agent@acme.demo, viewer@acme.demo, admin@globex.demo.
+
+Caveats: both hosts are free tiers — the Render API sleeps when idle (first click can take ~60s to wake) and the SQLite file resets on redeploy (the app re-seeds its demo data on startup when the DB is empty).
+
+## Deploy
+
+- **Backend:** Render web service from `render.yaml` (Python env, free tier). Set `OPSBRIDGE_SECRET_KEY` (auto-generated) and optionally a Postgres `DATABASE_URL`. Note: Render's free tier does NOT support `preDeployCommand`, so there is none — the app seeds its own demo data on startup instead (see `app/main.py`).
+- **Frontend:** Vercel project `opsbridge` (Root Directory `frontend`, Vite preset) — build with `npm run build`, env var `VITE_API_URL` set to the deployed API URL. Note: `opsbridge.vercel.app` was already taken by someone else's project, so the production domain is `opsbridge-orpin.vercel.app`.
+- **Dockerfile is NOT locally verified** (no Docker CLI in this environment) — it is verified by CI/Render on first deploy.
 
 ## Security notes
 
