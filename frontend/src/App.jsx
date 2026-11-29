@@ -4,7 +4,7 @@ import { api, login, logout, currentUser, API_URL } from './api.js'
 const STATUSES = ['open', 'in_progress', 'waiting_customer', 'resolved', 'closed']
 const PRIORITIES = ['low', 'medium', 'high', 'urgent']
 
-function LoginForm({ onLogin }) {
+function LoginForm({ onLogin, onBack }) {
   const [email, setEmail] = useState('manager@acme.demo')
   const [password, setPassword] = useState('demo1234')
   const [error, setError] = useState('')
@@ -33,7 +33,104 @@ function LoginForm({ onLogin }) {
         {error && <p className="error">{error}</p>}
         <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <p className="muted small">Demo: manager@acme.demo / demo1234 (also admin@, agent@, viewer@acme.demo)</p>
+        {onBack && <p className="muted small"><a href="#" onClick={(e) => { e.preventDefault(); onBack() }}>← Back to site</a></p>}
       </form>
+    </div>
+  )
+}
+
+const FEATURES = [
+  {
+    title: 'Multi-tenancy',
+    body: 'Every organisation’s data is isolated server-side. Sign in as a Globex user and Acme’s tickets return 404 — the other org is never even confirmed to exist.',
+  },
+  {
+    title: 'Tickets & SLA',
+    body: 'Tickets move through a strict state machine (open → in progress → waiting → resolved → closed). SLAs use business hours, warn at 80%, and escalate on breach.',
+  },
+  {
+    title: 'Roles & audit',
+    body: 'Admin, manager, agent and viewer roles, enforced on the server. Every change lands in an audit trail with before/after values.',
+  },
+  {
+    title: 'Dashboard & search',
+    body: 'Open, overdue and escalated counts, average response/resolution times and workload per agent. Filter, sort, paginate and export to CSV.',
+  },
+]
+
+const DEMO_LOGINS = [
+  ['manager@acme.demo', 'manager', 'Acme Corp'],
+  ['admin@acme.demo', 'admin', 'Acme Corp'],
+  ['agent@acme.demo', 'agent (billing, technical)', 'Acme Corp'],
+  ['viewer@acme.demo', 'viewer (read-only)', 'Acme Corp'],
+  ['admin@globex.demo', 'admin', 'Globex Ltd'],
+]
+
+function Landing({ onLogin, onSignIn }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const launch = async () => {
+    if (busy) return
+    setError('')
+    setBusy(true)
+    try {
+      const user = await login('manager@acme.demo', 'demo1234')
+      onLogin(user)
+    } catch (err) {
+      setError(
+        String(err.message || '').includes('Failed to fetch')
+          ? 'The demo server is waking up (free hosting sleeps when idle). Please wait a few seconds and try again.'
+          : err.message,
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="landing">
+      <header className="landing-nav">
+        <strong>OpsBridge</strong>
+        <span>
+          <a href="https://github.com/alfrid420/opsbridge">GitHub</a>
+          {' · '}
+          <a href="https://opsbridge-api-ad4b.onrender.com/docs">API docs</a>
+        </span>
+      </header>
+      <section className="landing-hero">
+        <h1>OpsBridge</h1>
+        <p>One workspace for support, customers and operations. Multi-tenant CRM, support tickets with SLA tracking, role-based access and a full audit trail — built with FastAPI and React.</p>
+        <div className="landing-actions">
+          <button onClick={launch} disabled={busy}>{busy ? 'Opening demo…' : 'Launch live demo'}</button>
+          <button className="button-secondary" onClick={onSignIn}>Sign in</button>
+        </div>
+        {error && <p className="error">{error}</p>}
+        <p className="muted small">The demo opens as Mohan Manager at Acme Corp. The free demo server can take up to a minute to wake on the first click.</p>
+      </section>
+      <section className="features">
+        {FEATURES.map((f) => (
+          <div className="feature" key={f.title}>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </div>
+        ))}
+      </section>
+      <section className="card">
+        <h3>Try it as any role</h3>
+        <p className="muted">Two demo organisations (Acme Corp and Globex Ltd), 9 users, 7 tickets. Password for every demo account is <strong>demo1234</strong>.</p>
+        <table>
+          <thead><tr><th>Login</th><th>Role</th><th>Organisation</th></tr></thead>
+          <tbody>
+            {DEMO_LOGINS.map(([email, role, org]) => (
+              <tr key={email}><td>{email}</td><td>{role}</td><td>{org}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="card">
+        <h3>Built with</h3>
+        <p className="muted">FastAPI + React (Vite) · SQLite, Postgres via DATABASE_URL · 43 pytest tests, CI on GitHub Actions · Deployed on Render (API) and Vercel (frontend).</p>
+        <p className="muted small">Demo data is public seed data — never real customer data.</p>
+      </section>
     </div>
   )
 }
@@ -277,6 +374,7 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [customers, setCustomers] = useState([])
   const [notifs, setNotifs] = useState([])
+  const [showLogin, setShowLogin] = useState(false)
 
   useEffect(() => {
     if (user) {
@@ -285,7 +383,10 @@ export default function App() {
     }
   }, [user, refreshKey])
 
-  if (!user) return <LoginForm onLogin={setUser} />
+  if (!user) {
+    if (showLogin) return <LoginForm onLogin={setUser} onBack={() => setShowLogin(false)} />
+    return <Landing onLogin={setUser} onSignIn={() => setShowLogin(true)} />
+  }
   const bump = () => setRefreshKey((k) => k + 1)
 
   return (
@@ -298,7 +399,7 @@ export default function App() {
           <button onClick={() => { setView('customers'); setOpenTicketId(null) }}>Customers</button>
         </nav>
         <span className="muted">{user.full_name} ({user.role}) {notifs.length > 0 && `· ${notifs.length} unread`}</span>
-        <button onClick={() => { logout(); setUser(null) }}>Sign out</button>
+        <button onClick={() => { logout(); setUser(null); setShowLogin(false) }}>Sign out</button>
       </header>
       <main>
         {view === 'dashboard' && <Dashboard refreshKey={refreshKey} />}
