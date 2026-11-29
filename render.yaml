@@ -1,0 +1,19 @@
+# Render deploy for the OpsBridge API (Python environment, free tier).
+# The frontend is a separate static site (Vite build output, dist/).
+services:
+  - type: web
+    name: opsbridge-api
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    # Seed demo data on first deploy; seed.py is idempotent (no-op if orgs exist).
+    preDeployCommand: PYTHONPATH=backend python backend/seed.py
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: OPSBRIDGE_SECRET_KEY
+        generateValue: true
+      # DATABASE_URL is intentionally unset here: the free tier uses the
+      # local SQLite file. Set it to a Render Postgres URL for production.
