@@ -7,8 +7,9 @@ services:
     region: oregon
     plan: free
     buildCommand: pip install -r backend/requirements.txt
-    # Seed demo data on first deploy; seed.py is idempotent (no-op if orgs exist).
-    preDeployCommand: PYTHONPATH=backend python backend/seed.py
+    # No preDeployCommand: Render's free tier does not support it.
+    # The app seeds its own demo data on startup when the DB is empty
+    # (see app/main.py), so a fresh deploy still gets demo logins.
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
     envVars:
       - key: PYTHON_VERSION
