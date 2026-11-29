@@ -1,0 +1,48 @@
+"""OpsBridge API — multi-tenant business operations platform."""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .database import Base, engine
+from .routers import auth, customers, dashboard, notifications, orgs, tickets
+
+app = FastAPI(
+    title="OpsBridge",
+    description="Multi-tenant business operations platform: CRM, tickets, SLA, RBAC, audit.",
+    version="1.0.0",
+)
+
+# CORS: the React dev server (http://localhost:5173) and any deployed
+# frontend origin call this API. Restrict the list in production.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+app.include_router(orgs.router)
+app.include_router(customers.router)
+app.include_router(tickets.router)
+app.include_router(dashboard.router)
+app.include_router(notifications.router)
+
+
+@app.on_event("startup")
+def create_tables():
+    Base.metadata.create_all(bind=engine)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "opsbridge"}
+
+
+@app.get("/")
+def root():
+    return {
+        "service": "OpsBridge",
+        "docs": "/docs",
+        "health": "/health",
+    }
