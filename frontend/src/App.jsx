@@ -8,14 +8,19 @@ function LoginForm({ onLogin }) {
   const [email, setEmail] = useState('manager@acme.demo')
   const [password, setPassword] = useState('demo1234')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const submit = async (e) => {
     e.preventDefault()
+    if (busy) return
     setError('')
+    setBusy(true)
     try {
       const user = await login(email, password)
       onLogin(user)
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
   return (
@@ -26,7 +31,7 @@ function LoginForm({ onLogin }) {
         <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error && <p className="error">{error}</p>}
-        <button type="submit">Sign in</button>
+        <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <p className="muted small">Demo: manager@acme.demo / demo1234 (also admin@, agent@, viewer@acme.demo)</p>
       </form>
     </div>
