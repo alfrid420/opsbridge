@@ -125,6 +125,59 @@ def seed_org(db, name, tz, users_spec, customers_spec, tickets_spec):
     return org, users
 
 
+def seed_demo(db):
+    """Create both demo organisations. No-op if organisations already exist."""
+    if db.query(Organization).count() > 0:
+        print("Database already has organisations — use --reset to reseed.")
+        return False
+
+    # --- Org 1: Acme Corp (main demo org) ---
+    acme_users = [
+        ("admin@acme.demo", "Asha Admin", "admin", ""),
+        ("manager@acme.demo", "Mohan Manager", "manager", ""),
+        ("agent@acme.demo", "Anita Agent", "agent", "billing,technical"),
+        ("agent2@acme.demo", "Arjun Agent", "agent", "technical"),
+        ("viewer@acme.demo", "Vikram Viewer", "viewer", ""),
+    ]
+    acme_customers = [
+        ("Priya Sharma", "Sharma Retail", "priya@sharmaretail.example"),
+        ("Rahul Verma", "Verma Logistics", "rahul@vermalogistics.example"),
+        ("Sneha Iyer", "Iyer Foods", "sneha@iyerfoods.example"),
+    ]
+    acme_tickets = [
+        ("Invoice total is wrong for March", "billing", "high", "in_progress", "agent", "Priya Sharma", 5),
+        ("Cannot log in after password reset", "technical", "urgent", "open", None, "Rahul Verma", 2),
+        ("Add a new user to our workspace", "general", "low", "waiting_customer", "agent2", "Sneha Iyer", 26),
+        ("Delivery tracking page shows old data", "technical", "medium", "resolved", "agent", "Rahul Verma", 30),
+        ("Request: monthly usage report", "general", "low", "closed", "agent2", "Priya Sharma", 50),
+        ("Refund not received for order #4410", "billing", "high", "open", None, "Sneha Iyer", 1),
+    ]
+    seed_org(db, "Acme Corp", "Asia/Kolkata", acme_users, acme_customers, acme_tickets)
+
+    # --- Org 2: Globex Ltd (the "other" tenant) ---
+    globex_users = [
+        ("admin@globex.demo", "Grace Admin", "admin", ""),
+        ("manager@globex.demo", "George Manager", "manager", ""),
+        ("agent@globex.demo", "Gina Agent", "agent", "technical"),
+        ("viewer@globex.demo", "Victor Viewer", "viewer", ""),
+    ]
+    globex_customers = [("Oliver Brown", "Brown & Co", "oliver@brownco.example")]
+    globex_tickets = [
+        ("VPN access for new joiner", "technical", "medium", "open", "agent", "Oliver Brown", 3),
+    ]
+    seed_org(db, "Globex Ltd", "Europe/London", globex_users, globex_customers, globex_tickets)
+
+    db.commit()
+    print("Seeded 2 organisations, 9 users, 4 customers, 7 tickets.")
+    print("Demo logins (password for all: demo1234):")
+    print("  Acme admin:    admin@acme.demo")
+    print("  Acme manager:  manager@acme.demo")
+    print("  Acme agent:    agent@acme.demo")
+    print("  Acme viewer:   viewer@acme.demo")
+    print("  Globex admin:  admin@globex.demo")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reset", action="store_true", help="Delete all existing data first")
@@ -137,54 +190,7 @@ def main():
             for table in reversed(Base.metadata.sorted_tables):
                 db.execute(table.delete())
             db.commit()
-        if db.query(Organization).count() > 0:
-            print("Database already has organisations — use --reset to reseed.")
-            return
-
-        # --- Org 1: Acme Corp (main demo org) ---
-        acme_users = [
-            ("admin@acme.demo", "Asha Admin", "admin", ""),
-            ("manager@acme.demo", "Mohan Manager", "manager", ""),
-            ("agent@acme.demo", "Anita Agent", "agent", "billing,technical"),
-            ("agent2@acme.demo", "Arjun Agent", "agent", "technical"),
-            ("viewer@acme.demo", "Vikram Viewer", "viewer", ""),
-        ]
-        acme_customers = [
-            ("Priya Sharma", "Sharma Retail", "priya@sharmaretail.example"),
-            ("Rahul Verma", "Verma Logistics", "rahul@vermalogistics.example"),
-            ("Sneha Iyer", "Iyer Foods", "sneha@iyerfoods.example"),
-        ]
-        acme_tickets = [
-            ("Invoice total is wrong for March", "billing", "high", "in_progress", "agent", "Priya Sharma", 5),
-            ("Cannot log in after password reset", "technical", "urgent", "open", None, "Rahul Verma", 2),
-            ("Add a new user to our workspace", "general", "low", "waiting_customer", "agent2", "Sneha Iyer", 26),
-            ("Delivery tracking page shows old data", "technical", "medium", "resolved", "agent", "Rahul Verma", 30),
-            ("Request: monthly usage report", "general", "low", "closed", "agent2", "Priya Sharma", 50),
-            ("Refund not received for order #4410", "billing", "high", "open", None, "Sneha Iyer", 1),
-        ]
-        seed_org(db, "Acme Corp", "Asia/Kolkata", acme_users, acme_customers, acme_tickets)
-
-        # --- Org 2: Globex Ltd (the "other" tenant) ---
-        globex_users = [
-            ("admin@globex.demo", "Grace Admin", "admin", ""),
-            ("manager@globex.demo", "George Manager", "manager", ""),
-            ("agent@globex.demo", "Gina Agent", "agent", "technical"),
-            ("viewer@globex.demo", "Victor Viewer", "viewer", ""),
-        ]
-        globex_customers = [("Oliver Brown", "Brown & Co", "oliver@brownco.example")]
-        globex_tickets = [
-            ("VPN access for new joiner", "technical", "medium", "open", "agent", "Oliver Brown", 3),
-        ]
-        seed_org(db, "Globex Ltd", "Europe/London", globex_users, globex_customers, globex_tickets)
-
-        db.commit()
-        print("Seeded 2 organisations, 9 users, 4 customers, 7 tickets.")
-        print("Demo logins (password for all: demo1234):")
-        print("  Acme admin:    admin@acme.demo")
-        print("  Acme manager:  manager@acme.demo")
-        print("  Acme agent:    agent@acme.demo")
-        print("  Acme viewer:   viewer@acme.demo")
-        print("  Globex admin:  admin@globex.demo")
+        seed_demo(db)
     finally:
         db.close()
 
