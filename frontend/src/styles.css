@@ -28,3 +28,16 @@ tr.clickable:hover { background: #eef4ff; }
 .error { color: #b91c1c; }
 .muted { color: #666; }
 .small { font-size: 12px; }
+.landing { max-width: 960px; margin: 0 auto; padding: 0 20px 40px; }
+.landing-nav { display: flex; justify-content: space-between; align-items: center; background: #16233a; color: #fff; padding: 12px 20px; border-radius: 0 0 8px 8px; }
+.landing-nav a { color: #b8c4d6; text-decoration: none; font-size: 14px; }
+.landing-nav a:hover { color: #fff; }
+.landing-hero { text-align: center; padding: 48px 20px 8px; }
+.landing-hero h1 { font-size: 44px; margin: 0 0 12px; }
+.landing-hero p { font-size: 17px; color: #444; max-width: 640px; margin: 0 auto 20px; }
+.landing-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.button-secondary { background: #fff; color: #2563eb; border: 1px solid #2563eb; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 24px 0; }
+.feature { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+.feature h3 { margin: 0 0 8px; font-size: 16px; }
+.feature p { margin: 0; font-size: 14px; color: #444; }
